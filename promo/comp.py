@@ -212,9 +212,9 @@ def model(shot,f):
     P=part(q+'p.exr','Position'); no=(np.abs(P).sum(2)<1e-6).astype(np.float32); big=lambda a,m=cv2.INTER_LINEAR:a if a.shape[1]==PX else cv2.resize(a,(PX,PY),interpolation=m); im=part(q+'.exr','Combined') if os.path.exists(q+'.exr') else cv2.imread(q+'.png',cv2.IMREAD_UNCHANGED).astype(np.float32)
     if im.shape[2]==3 and im.max()>256: im=im/257.
     return big(im,cv2.INTER_CUBIC),big(P),big(no)>.5
-WARM=np.array([110,200,255],np.float32)
+LAMP=np.array([110,200,255],np.float32)
 def glow(o,g,near=.6):   # a line of light, screened on; it never darkens what is brighter than paper
-    s=cv2.resize(g.astype(np.float32),(W//2,H//2),interpolation=cv2.INTER_AREA); k=np.clip(cv2.resize(cv2.GaussianBlur(s,(0,0),2)+near*cv2.GaussianBlur(s,(0,0),13),(PX,PY))[...,None]*WARM/255,0,1); return o+np.maximum(255-o,0)*k+(60*k if HDR else 0)
+    s=cv2.resize(g.astype(np.float32),(W//2,H//2),interpolation=cv2.INTER_AREA); k=np.clip(cv2.resize(cv2.GaussianBlur(s,(0,0),2)+near*cv2.GaussianBlur(s,(0,0),13),(PX,PY))[...,None]*LAMP/255,0,1); return o+np.maximum(255-o,0)*k+(60*k if HDR else 0)
 def sweep(a_,b_,F,w,soft,wd,fade): m=cv2.GaussianBlur(np.clip(.5+(F-w)/soft,0,1).astype(np.float32),(0,0),1.3*U)[...,None]; return glow(a_*(1-m)+b_*m,np.exp(-((F-w)/wd)**2)*fade)
 def opening(ph,k):   # the real campus turns into the model from the south gate on, while evening falls and the lamps come on
     m=model('U',min(172.,k)); 
