@@ -132,10 +132,10 @@ def morph(k):
     ph=grade(real('M6',k*159/179))
     if k>=36: ph=opening(ph,k)
     if k<46: return ph
-    p=POSE[0]+(POSE[1]-POSE[0])*k/180; d,r,u=axes(p); U=(xx-W/2)/p[6]; V=(H/2-yy)/p[6]; dz=d[2]+r[2]*U+u[2]*V; g=dz<-1e-3; t=np.where(g,(.08-p[2])/np.where(g,dz,-1),0); mx=p[0]+t*(d[0]+r[0]*U+u[0]*V); my=p[1]+t*(d[1]+r[1]*U+u[1]*V)
+    p=POSE[0]+(POSE[1]-POSE[0])*k/180; d,r,u=([float(v) for v in a] for a in axes(p)); p=[float(v) for v in p]; U=(xx-W/2)/p[6]; V=(H/2-yy)/p[6]; dz=d[2]+r[2]*U+u[2]*V; g=dz<-1e-3; t=np.where(g,(.08-p[2])/np.where(g,dz,-1),0); mx=p[0]+t*(d[0]+r[0]*U+u[0]*V); my=p[1]+t*(d[1]+r[1]*U+u[1]*V)
     q=np.array([[-BW/2,BH/2],[BW/2,BH/2],[BW/2,-BH/2],[-BW/2,-BH/2]]); cu,sk=GM(); hh,ww=cu.shape; uvx=((mx/BW+.5)*ww).astype(np.float32); uvy=((.5-my/BH)*hh).astype(np.float32); uvx[~g]=-9; uvy[~g]=-9
-    lod=np.clip(t/9.,0,1)[...,None]; ln=cv2.remap(cu,uvx,uvy,cv2.INTER_LINEAR)[...,None]/255.; si=cv2.remap(sk,uvx,uvy,cv2.INTER_LINEAR)[...,None]/255.
-    rnd=np.sin(np.floor(mx*5.)*12.9898+np.floor(my*3.2)*78.233)*43758.5453; rnd=(rnd-np.floor(rnd)); rnd=.5+(rnd-.5)*np.clip(1.5-t/2.6,0,1); rnd[~g]=.5
+    lod=np.clip(t/9.,0,1)[...,None]; ln=cv2.remap(cu,uvx,uvy,cv2.INTER_LINEAR)[...,None].astype(np.float32)/255; si=cv2.remap(sk,uvx,uvy,cv2.INTER_LINEAR)[...,None].astype(np.float32)/255
+    rnd=np.sin(np.floor(mx*5.).astype(np.float64)*12.9898+np.floor(my*3.2).astype(np.float64)*78.233)*43758.5453; rnd=(rnd-np.floor(rnd)).astype(np.float32); rnd=.5+(rnd-.5)*np.clip(1.5-t/2.6,0,1); rnd[~g]=.5
     f1=H*1.06-H*1.16*eio((k-46)/70,1.7); f2=H*1.12-H*1.34*eio((k-92)/82,1.8)
     m1=np.clip((yy-f1)/46+.5,0,1); w_=np.clip((H*.40-yy)/(H*.09),0,1); w_=w_*w_*(3-2*w_); m1=(m1*(1-w_)+eio((k-66)/40,1.6)*w_)[...,None]   # the sky darkens as a whole, no edge runs across it
     near=np.exp(-np.clip((yy-f1),0,None)/110)[...,None]*m1
