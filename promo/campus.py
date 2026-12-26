@@ -91,10 +91,10 @@ if __name__=='__main__':
             if x.type in('MESH','CURVE') and '周界底座' not in x.name: g=x.matrix_world@(sum((Vector(v) for v in x.bound_box),Vector())/8); O.append((x,x.scale[2],math.hypot(g.x-START[0],g.y-START[1])))
     if kind=='library': r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=.44,1.,0.,1.   # left of the red line stands the real clip
     s.view_layers[0].use_pass_position=True; im=r.image_settings; last=None; s.view_layers[0].use_pass_position=True; print('open %.0f s'%(time.time()-t0),flush=True)
-    def pose(i):
+    def pose(i,still=False):
         global last
         f=i/2
-        if kind=='air': h=dusk(f); s.frame_set(int(h),subframe=h-int(h)); s.camera=o
+        if kind=='air' and not still: h=dusk(f); s.frame_set(int(h),subframe=h-int(h)); s.camera=o
         if kind=='sand':
             F=sand(f)[1]
             for x,z,d in O if F!=last else []: u=max(0.,min(1.,(F-d)/170.)); x.scale[2]=z*max(.002,1-(1-u)**3+.10*math.sin(math.pi*u)*u) if u<1 else z   # everything stands up as the light reaches it, a little past its height and back
@@ -103,7 +103,7 @@ if __name__=='__main__':
     def shoot(i,tail,ext):
         p=os.path.join(out,'%04d'%i)+tail
         if os.path.exists(p+ext) or '%s/%04d'%(NAMES[kind],i)+tail in there(): return
-        t=time.time(); pose(i); r.filepath=p+'.part'+ext; bpy.ops.render.render(write_still=True); os.replace(p+'.part'+ext,p+ext); print('CAMPUS',kind,i,tail or 'picture','%.1f s'%(time.time()-t),flush=True)
+        t=time.time(); pose(i,tail=='p'); r.filepath=p+'.part'+ext; bpy.ops.render.render(write_still=True); os.replace(p+'.part'+ext,p+ext); print('CAMPUS',kind,i,tail or 'picture','%.1f s'%(time.time()-t),flush=True)
     def there():   # what another machine has made already, read again before every picture
         try: return set(open(opt('--elsewhere','')).read().split())
         except OSError: return ()
