@@ -87,6 +87,10 @@ if __name__=='__main__':
         for i,(x,y,h) in enumerate(((-22.5,45.5,14.2),(-17.2,47.5,12.8),(-13.2,51.,10.8),(13.8,51.,10.6),(17.6,47.,13.4),(23.4,45.,14.6))):
             q=T[i%len(T)]; z=[v.co.z for v in q.vertices]; k=h/(max(z)-min(z)); t=bpy.data.objects.new('gate tree %d'%i,q); s.collection.objects.link(t); t.location=(x,y,0); t.scale=(k*1.12,k*1.12,k); t.rotation_euler=(0,0,1.3*i)
     O=[]
+    def ground(x):   # roads, lawns, courts, water: mostly flat and lying on the ground. They are there from the beginning; pressed flat, their layers would lie in one another and turn black
+        n=len(x.data.polygons) if x.type=='MESH' else 0
+        if not n: return False
+        a,q,z=np.empty(n,np.float32),np.empty(n*3,np.float32),np.empty(n*3,np.float32); [x.data.polygons.foreach_get(k,v) for k,v in(('area',a),('normal',q),('center',z))]; m=np.array(x.matrix_world); low=(np.abs(q[2::3])>.9)&(z.reshape(-1,3)@m[2,:3]+m[2,3]<1.2); return a.sum()>100 and a[low].sum()>.7*a.sum()
     if kind=='sand':
         s.animation_data_clear(); [s.view_layers.remove(l) for l in list(s.view_layers) if l.name!='独立校界' and len(s.view_layers)>1]; vl=s.view_layers[0]; vl.use=True
         for q in vl.layer_collection.children:
@@ -94,7 +98,7 @@ if __name__=='__main__':
         w=bpy.data.worlds.new('model'); s.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background']; b.inputs[0].default_value=(.42,.55,.85,1); b.inputs[1].default_value=.16; k=bpy.data.lights.new('soft','SUN'); q=bpy.data.objects.new('soft',k); s.collection.objects.link(q); k.energy=.95; k.color=(.80,.88,1.); k.angle=.12; q.rotation_euler=(.72,.35,.4); r.film_transparent=True; bpy.context.view_layer.update()
         for x in bpy.data.objects:
             if x.type=='LIGHT' and x.users_collection and x.users_collection[0].name[:2]=='15': x.data.animation_data_clear(); x.data.energy*=.28
-            if x.type in('MESH','CURVE') and '周界底座' not in x.name: g=x.matrix_world@(sum((Vector(v) for v in x.bound_box),Vector())/8); O.append((x,x.scale[2],math.hypot(g.x-START[0],g.y-START[1])))
+            if x.type in('MESH','CURVE') and '周界底座' not in x.name and not ground(x): g=x.matrix_world@(sum((Vector(v) for v in x.bound_box),Vector())/8); O.append((x,x.scale[2],math.hypot(g.x-START[0],g.y-START[1])))
     if kind=='library': r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=.44,1.,0.,1.   # left of the red line stands the real clip
     s.view_layers[0].use_pass_position=True; im=r.image_settings; last=None; s.view_layers[0].use_pass_position=True; print('open %.0f s'%(time.time()-t0),flush=True)
     def pose(i,still=False):
