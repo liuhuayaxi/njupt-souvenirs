@@ -13,13 +13,19 @@ def cam_gate(i): t=i/83; return level(1.73,49.4-107.8*(.487+(.400-.487)*t),1.39,
 S_LIB=.2135/35.9   # the library is laid on ours by its own front, the rest of the campus by the whole map
 def cam_library(f):
     v=D['library'][str(int(round(f*2)))]; m=np.array(v[:12]).reshape(3,4); q=lambda w:np.array([w[1],-w[0],w[2]]); p=m[:,3]; u=((p[0]-.443)/S_LIB,(p[1]+.7159)/S_LIB-2.65,(p[2]-TOP)/S_LIB); return q(m[:,0]),q(m[:,1]),q(m[:,2]),np.array([23+u[1],397-u[0],u[2]]),v[12]
+def spline(X,Y):   # a cubic through all points, its third derivative steady across the second and the last but one
+    X,Y=np.array(X,float),np.array(Y,float); n=len(X); h=np.diff(X); A=np.zeros((n,n)); R=np.zeros(Y.shape); A[0,:3]=h[1],-h[0]-h[1],h[0]; A[-1,-3:]=h[-1],-h[-2]-h[-1],h[-2]
+    for i in range(1,n-1): A[i,i-1:i+2]=h[i-1],2*(h[i-1]+h[i]),h[i]; R[i]=6*((Y[i+1]-Y[i])/h[i]-(Y[i]-Y[i-1])/h[i-1])
+    M=np.linalg.solve(A,R)
+    def at(x): i=min(max(int(np.searchsorted(X,x,'right'))-1,0),n-2); u,v=X[i+1]-x,x-X[i]; return (M[i]*u**3+M[i+1]*v**3)/(6*h[i])+(Y[i]/h[i]-M[i]*h[i]/6)*u+(Y[i+1]/h[i]-M[i+1]*h[i]/6)*v
+    return at
 # the climb after the dormitories, at a slant, so that the model is seen standing; ends in the plan view the cards start from
 _c=None
 def climb(f):
     global _c
     if _c is None:
-        from scipy.interpolate import CubicSpline; a0,a1=np.array(D['climb'][0]),np.array(D['climb'][1])
-        K=[(1080,a1),(1106,(2.15,-1.9,2.3,.75,.9,.05,29.)),(1128,(2.55,-5.6,4.7,.22,.15,.1,32.)),(1158,(1.35,-6.9,6.4,.05,-.05,.1,36.)),(1190,(.25,-3.6,16.5,0.,-.02,0.,44.)),(1234,(0.,-.02,27.4,0.,0.,0.,50.))]; _c=CubicSpline([k for k,_ in K],np.array([v for _,v in K]),bc_type=((1,a1-a0),(1,np.zeros(7))))
+        a0,a1=np.array(D['climb'][0]),np.array(D['climb'][1])
+        K=[(1080,a1),(1106,(2.15,-1.9,2.3,.75,.9,.05,29.)),(1128,(2.55,-5.6,4.7,.22,.15,.1,32.)),(1158,(1.35,-6.9,6.4,.05,-.05,.1,36.)),(1190,(.25,-3.6,16.5,0.,-.02,0.,44.)),(1234,(0.,-.02,27.4,0.,0.,0.,50.))]; _c=spline([k for k,_ in K],np.array([v for _,v in K]),bc_type=((1,a1-a0),(1,np.zeros(7))))
     return _c(min(max(f,1080.),1234.))
 def look(v): b=v[:3]-v[3:6]; b=b/np.linalg.norm(b); r=np.cross([0,0,1.],b); r/=np.linalg.norm(r); return r,np.cross(b,r),b
 def cam_sand(f): v=climb(f); r,u,b=look(v); s,Q,t=FIT; w=lambda a:np.r_[a[:2]@Q.T,a[2]]; return w(r),w(u),w(b),np.r_[(v[:2]-t)@Q.T/s,(v[2]-TOP-sand(f)[0])/s],v[6]
