@@ -4,6 +4,10 @@
 
 以南京邮电大学仙林校区为主题的一套校园纪念品，设计文件都在这里，可以自己打印、制板，或交给厂家制作。上图为渲染图。
 
+**从南门到图书馆，这条路你走过多少次？** 在宣传片里，跟着一道光穿过仙林校区，看看熟悉的路怎样变成电路板上的走线。
+
+[下载宣传片 · 4K 60 帧 HDR（约 424 MB）](https://github.com/liuhuayaxi/njupt-souvenirs/releases/download/v1.3.0/njupt-souvenirs-4K60-HDR.mp4) · [视频源码与渲染指南](video/) · [素材来源与许可](video/README.md#素材来源与许可)
+
 | 纪念品 | 有什么 |
 | --- | --- |
 | [战邮图腾柱 3D 模型](#战邮图腾柱-3d-模型) | 按公开资料复原，可编辑，也可直接 3D 打印 |
@@ -13,7 +17,7 @@
 | [贴纸](#贴纸) | 两套 B5 贴纸，各 25 枚 |
 | [校园纪念章](#校园纪念章) | 通体金色，镜面底配磨砂浮雕 |
 
-[在 Releases 下载完整工程](../../releases/latest)
+[在 Releases 下载设计文件和视频源码](https://github.com/liuhuayaxi/njupt-souvenirs/releases/latest)
 
 ## 战邮图腾柱 3D 模型
 
