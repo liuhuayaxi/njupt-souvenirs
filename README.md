@@ -61,13 +61,13 @@
 | 仙林南大门 | [xianlin-south-gate.epro2](pcb/xianlin-south-gate.epro2) | [Gerber ZIP](pcb/gerber/xianlin-south-gate-gerber.zip) |
 | 仙林三好亭 | [xianlin-sanhao-pavilion.epro2](pcb/xianlin-sanhao-pavilion.epro2) | [Gerber ZIP](pcb/gerber/xianlin-sanhao-pavilion-gerber.zip) |
 
-四款板框均约 61.09 × 88.98 mm。用嘉立创EDA专业版导入 `.epro2` 即可编辑。v1.1.1 将背面图案和地标名称改为两组实心填充，直接使用板框坐标。使用旧版工程的朋友请重新下载并导入新版。
+四款板框均约 61.09 × 88.98 mm。用嘉立创EDA专业版导入 `.epro2` 即可编辑。
 
-**核对背面方向**：在 3D 预览中选「底面」。图腾柱竖读时挂孔在左上角，另外三款横读时挂孔在左下角，地标名称都应从左往右读。可对照[工程与 Gerber 的底视图](previews/pcb-back-check.png)。从顶面透看底层时会看到反字。
+**背面方向**：在 3D 预览中选「底面」，图腾柱竖读时挂孔在左上角，另外三款横读时挂孔在左下角，可对照[底视图](previews/pcb-back-check.png)。
 
-**制板**：按款式单独上传对应的 Gerber ZIP。原制板包的背面方向已经核对，内容保持不变，无需再镜像。下单前请在板厂预览中复核底面文字和挂孔位置。
+**制板**：按款式单独上传对应的 Gerber ZIP，无需镜像。下单前请在板厂预览中确认底面文字和挂孔位置。
 
-这是装饰性裸板设计，正面的焊盘和封装用于表现校园地图。核对图由工程和 Gerber 文件分别渲染。新版尚未在嘉立创EDA客户端完成 3D 复核和完整 DRC，也未实物打样。PCB 原创设计，底稿署名：SuniShi。
+这是装饰性裸板设计，正面的焊盘和封装用于表现校园地图。尚未在嘉立创EDA客户端完成 3D 复核和完整 DRC，也未实物打样。PCB 原创设计，底稿署名：SuniShi。
 
 ## 3D 打印极简展示架
 
