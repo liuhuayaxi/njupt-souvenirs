@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File setup.ps1
 ## 素材来源与许可
 
 - **校园航拍**：来自[南京邮电大学](https://www.njupt.edu.cn/17227/list.htm)，版权归学校所有。仓库不附航拍原片。公开发布含这些片段的作品须取得校方许可。脚本也可通过 `FOOTAGE_M1`、`FOOTAGE_M6`、`FOOTAGE_R_gate`、`FOOTAGE_R_lib`、`FOOTAGE_R_totem` 指定有权使用的本地视频，时间码见 `promo/footage.py`。
-- **南京邮电大学仙林校区三维场景《仙林晚照》** © 2026 ErenYeager-LJS。[场景来源及固定版本](https://github.com/ErenYeager-LJS/NJUPT_Blender-by-GPT6.3_Astra/tree/7916ea344b21a433e3bd368634768d81b17852ac)，场景采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（按现状提供，无担保），原项目代码采用 MIT。影片重新设置镜头，将南大门与图书馆调整为夏日白天，移除南大门花坛并补树，裁出校园沙盘，与实拍和电路板画面合成。
+- **南京邮电大学仙林校区三维场景《仙林晚照》** © 2026 ErenYeager-LJS。[场景来源及固定版本](https://github.com/ErenYeager-LJS/NJUPT_Blender-by-GPT6.3_Astra/tree/7916ea344b21a433e3bd368634768d81b17852ac)，场景采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原项目代码采用 MIT。影片重新设置镜头，将南大门与图书馆调整为夏日白天，移除南大门花坛并补树，裁出校园沙盘，与实拍和电路板画面合成。
 - **钢琴**：[Salamander Grand Piano](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)，Alexander Holm，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)，用于配乐演奏和混音。其他乐器使用 MuseScore General（MIT），其中弦乐来自 VSCO 2 Community Edition（CC0）。
 - **拟音**：撕胶带、翻纸与揉纸采样来自 Joseph Sardin 的 [BigSoundBank](https://bigsoundbank.com/licenses.html)，经过剪辑和混音。
 - **字体**：[Noto Sans CJK SC](https://github.com/notofonts/noto-cjk) 的 Black、Medium 字重，保留简体中文和拉丁字符，见 [SIL OFL 1.1](fonts/OFL.txt)。
