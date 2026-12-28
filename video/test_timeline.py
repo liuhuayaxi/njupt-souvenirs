@@ -4,7 +4,8 @@ import unittest
 
 import film
 import plan
-from paths import ROOT, VIDEO, GERBERS
+from boards import layers
+from paths import ROOT, VIDEO, BOARDS
 
 
 class FilmTest(unittest.TestCase):
@@ -48,18 +49,24 @@ class FilmTest(unittest.TestCase):
                 "crystal/points.py",
             )
         ]
+        assets.append(BOARDS)
         assets.extend(
-            GERBERS / f"{board}-gerber.zip"
-            for board in (
-                "zhanyou-totem",
-                "xianlin-library",
-                "xianlin-south-gate",
-                "xianlin-sanhao-pavilion",
-            )
+            ROOT / "bookmarks" / f"{name}.svg"
+            for name in ("zhanyou-wings", "ginkgo-circuit", "library-window", "xinda-tianxia")
         )
         assets.extend(VIDEO / "fonts" / name for name in ("heavy.otf", "medium.otf", "OFL.txt"))
         for asset in assets:
             self.assertTrue(asset.is_file(), str(asset))
+
+    def test_boards(self):
+        wanted = [("zhanyou-totem", layer) for layer in ("copper", "mask", "silk", "back")]
+        wanted += [(board, "back") for board in ("xianlin-library", "xianlin-south-gate", "xianlin-sanhao-pavilion")]
+        for board, layer in wanted:
+            groups = layers(board, layer)
+            self.assertTrue(groups[0][0], f"{board}/{layer} starts with a clear group")
+            points = [p for _, regions in groups for region in regions for contour in region for p in contour]
+            self.assertGreater(len(points), 1000)
+            self.assertTrue(all(-1e4 <= x <= 6109200 + 1e4 and -1e4 <= y <= 8898100 + 1e4 for x, y in points))
 
 
 if __name__ == "__main__":

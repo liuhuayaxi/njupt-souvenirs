@@ -1,17 +1,18 @@
-"""read the component footprints of the campus map back out of the Gerber copper layer -> city.json
+"""read the component footprints of the campus map back out of the board's copper layer -> city.json
 python footprints.py   (needs numpy scipy opencv-python-headless pyclipper mapbox_earcut)"""
 
-import json, os, sys, re, zipfile, cv2, numpy as np
+import json, os, sys, cv2, numpy as np
 from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 sys.argv = [sys.argv[0]]
-from mesh import layers, rd, boolean, W, H
+from boards import layers
+from mesh import boolean, W, H
 
 k = 1373 / W
 pad = []
-for _, rs in layers(rd("zhanyou-totem", "TopCopper.GTL")):
+for _, rs in layers("zhanyou-totem", "copper"):
     for r in rs:
         p = (np.array(max(r, key=len), float) / 1e5).astype(np.float32)
         a = cv2.contourArea(p)
@@ -93,7 +94,7 @@ out = [o for o in out if not legend(o)]
 ppm = 20
 w, h = round(W * ppm), round(H * ppm)
 m = np.zeros((h, w), np.uint8)
-P = boolean(rd("zhanyou-totem", "TopSilkscreen.GTO"))
+P = boolean("zhanyou-totem", "silk")
 cv2.fillPoly(
     m,
     [np.round((np.array(q, float) / 1e5 * [1, -1] + [0, H]) * ppm * 16).astype(np.int32) for q in P],

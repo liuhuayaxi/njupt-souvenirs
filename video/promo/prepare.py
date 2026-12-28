@@ -29,6 +29,7 @@ run(
     (j(R, "coin", "design.py"), "--maps", j(B, "coin")),
     (j(R, "crystal", "points.py"), "--out", j(B, "crystal")),
     (j(H, "stickers.py"), j(R, "stickers", "college-b5-print.pdf"), j(B, "stickers")),
+    (j(H, "bookmarks.py"), j(B, "bookmarks")),
 )
 if "--local-only" in sys.argv:
     print("本地模型和贴图已准备好。")

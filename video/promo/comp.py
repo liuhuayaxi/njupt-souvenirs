@@ -7,7 +7,7 @@ import concurrent.futures as cf
 
 Pool = get_context("spawn").Pool
 from plan import *
-from paths import BUILD_DIR, GERBERS, VIDEO
+from paths import BUILD_DIR, VIDEO
 
 BUILD = str(BUILD_DIR)
 FRS = [os.path.join(BUILD, d) for d in os.environ.get("PROMO_FRAMES", "frames").split(";")]
@@ -273,15 +273,13 @@ POSE = np.array(
 BW, BH = 6.1092, 8.8981
 
 
-def gerber_mask(layer, ppm=40):
-    """rasterise one Gerber layer of the shared front, 0..255"""
-    out = os.path.join(BUILD, f"gm_{layer}.png")
+def board_mask(layer, ppm=40):
+    """rasterise one layer of the shared front, 0..255"""
+    out = os.path.join(BUILD, f"bm_{layer}.png")
     if os.path.exists(out):
         return cv2.imread(out, 0)
-    import zipfile, re
+    from boards import layers
 
-    with zipfile.ZipFile(GERBERS / "zhanyou-totem-gerber.zip") as archive:
-        t = archive.read("PCB-" + layer).decode()
     w, h = round(BW * 10 * ppm), round(BH * 10 * ppm)
     a = np.zeros((h, w, 4), np.uint8)
     s = skia.Surface(a, colorType=skia.kRGBA_8888_ColorType)
@@ -290,22 +288,16 @@ def gerber_mask(layer, ppm=40):
     c.scale(ppm / 1e5, -ppm / 1e5)
     c.translate(0, -BH * 1e6)
     q = skia.Paint(AntiAlias=True)
-    dark = True
-    p = None
-    for ln in t.splitlines():
-        if ln.startswith("%LP"):
-            dark = ln[3] == "D"
-        elif ln == "G36*":
+    for dark, regions in layers("zhanyou-totem", layer):
+        q.setColor(skia.ColorWHITE if dark else skia.ColorBLACK)
+        for region in regions:
             p = skia.Path()
             p.setFillType(skia.PathFillType.kEvenOdd)
-        elif ln == "G37*":
-            q.setColor(skia.ColorWHITE if dark else skia.ColorBLACK)
+            for contour in region:
+                p.moveTo(*contour[0])
+                for xy in contour[1:]:
+                    p.lineTo(*xy)
             c.drawPath(p, q)
-            p = None
-        elif p is not None:
-            m = re.match(r"X(-?\d+)Y(-?\d+)D0([12])", ln)
-            if m:
-                (p.moveTo if m[3] == "2" else p.lineTo)(int(m[1]), int(m[2]))
     s.flushAndSubmit()
     r = a[:, :, 0].copy()
     cv2.imwrite(out, r)
@@ -396,7 +388,7 @@ _gm = []
 def GM():
     if not _gm:
         _gm.extend(
-            cv2.GaussianBlur(gerber_mask(x), (0, 0), 0.8) for x in ("TopCopper.GTL", "TopSilkscreen.GTO")
+            cv2.GaussianBlur(board_mask(x), (0, 0), 0.8) for x in ("copper", "silk")
         )
     return _gm
 

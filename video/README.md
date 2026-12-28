@@ -15,7 +15,7 @@ Release 中的 MP4 从 4K 母版直接截取画面，音轨单独做了淡出。
 
 ## 先试一帧
 
-安装 [Git](https://git-scm.com/) 和 [uv](https://docs.astral.sh/uv/)。请下载整个仓库，`video/` 会直接读取上一级目录中的模型、Gerber、贴纸和纪念章图稿。初始化脚本用 Python 3.13 创建 `venv/`，安装 Blender 的 Python 模块 `bpy` 和其他依赖，再把本地设计文件转换为渲染素材。
+安装 [Git](https://git-scm.com/) 和 [uv](https://docs.astral.sh/uv/)。请下载整个仓库，`video/` 会直接读取上一级目录中的模型、贴纸、书签和纪念章图稿。初始化脚本用 Python 3.13 创建 `venv/`，安装 Blender 的 Python 模块 `bpy` 和其他依赖，再把本地设计文件转换为渲染素材。
 
 **macOS / Linux**
 
@@ -36,6 +36,14 @@ powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
 打开 `build/draft/J/0520.png` 就能看到片尾全家福的低采样预览。此步骤不需要下载航拍、校园场景或乐器采样。制作正式预览前请移走这张测试图，已有帧会自动跳过。
+
+仓库首页的全家福多了四款书签，是单独的一张静帧，不在成片里：
+
+```sh
+venv/bin/python promo/shots.py -- F --frames 527 --size 3840x2160 --spp 96 --out family
+```
+
+输出在 `build/family/F/0527.png`。Windows 将开头换成 `venv\Scripts\python.exe`。
 
 ## 渲染全片
 
@@ -68,7 +76,8 @@ powershell -ExecutionPolicy Bypass -File setup.ps1
 | [film.py](film.py) | 命令入口、渲染调度、断点续作、分段编码和质检 |
 | [promo/plan.py](promo/plan.py) | 按 30 fps 编写的时间线，4K 输出每个时间单位取两帧 |
 | [promo/paths.py](promo/paths.py) · [promo/prepare.py](promo/prepare.py) | 定位仓库素材并生成网格、贴图和点云 |
-| [promo/shots.py](promo/shots.py) · [promo/lib.py](promo/lib.py) | 八组镜头：B 地图、E 电路板、G 图腾柱、L 水晶、P 展示架、S 贴纸、K 纪念章、J 全家福 |
+| [promo/boards.py](promo/boards.py) · [promo/bookmarks.py](promo/bookmarks.py) | 电路板图形（数据在 `boards.npz`，与 `pcb/` 的工程一致）、书签贴图 |
+| [promo/shots.py](promo/shots.py) · [promo/lib.py](promo/lib.py) | 八组镜头：B 地图、E 电路板、G 图腾柱、L 水晶、P 展示架、S 贴纸、K 纪念章、J 全家福；另有 F 首页静帧 |
 | [promo/campus.py](promo/campus.py) · [promo/city.py](promo/city.py) | 校园三维过渡、实景与 PCB 对齐、焊盘上的建筑 |
 | [promo/footage.py](promo/footage.py) · [promo/comp.py](promo/comp.py) | 航拍来源和时间码、转场、字幕、调色与 HDR 编码 |
 | [promo/score.py](promo/score.py) · [promo/music.py](promo/music.py) · [promo/sounds.py](promo/sounds.py) | 乐谱、乐器演奏、拟音与混音 |

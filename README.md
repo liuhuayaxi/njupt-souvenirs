@@ -1,8 +1,8 @@
 # 南邮仙林校园文创
 
-![校园文创全家福：贴纸、图腾柱模型、内雕水晶、四款纪念 PCB 与三款展示架、校园纪念章](previews/family.jpg)
+![校园文创全家福：贴纸、图腾柱模型、内雕水晶、四款琥珀书签、四款纪念 PCB 与三款展示架、校园纪念章](previews/family.jpg)
 
-以南京邮电大学仙林校区为主题的一套校园纪念品，设计文件都在这里，可以自己打印、制板，或交给厂家制作。上图为渲染图。
+以南京邮电大学仙林校区为主题的一套校园纪念品，设计文件都在这里，可以自己打印、下单打样，或交给厂家制作。上图为渲染图。
 
 **从南门到图书馆，这条路你走过多少次？**
 
@@ -12,6 +12,7 @@
 | --- | --- |
 | [战邮图腾柱 3D 模型](#战邮图腾柱-3d-模型) | 按公开资料复原，可编辑，也可直接 3D 打印 |
 | [纪念 PCB](#纪念-pcb) | 四款：图腾柱、图书馆、南大门、三好亭，正面是仙林校区地图 |
+| [琥珀书签](#琥珀书签) | 四款柔性电路板书签，半透明琥珀色，图案沉金 |
 | [3D 打印极简展示架](#3d-打印极简展示架) | 三款桌面支架，横放竖放都行，免螺丝 |
 | [内雕水晶方块](#内雕水晶方块) | 10 cm 玻璃方块，里面是缩小的图腾柱 |
 | [贴纸](#贴纸) | 两套 B5 贴纸，各 25 枚 |
@@ -58,20 +59,37 @@
   </tr>
 </table>
 
-| 款式 | 嘉立创EDA专业版工程 | Gerber 制板包 |
-| --- | --- | --- |
-| 战邮图腾柱 | [zhanyou-totem.epro2](pcb/zhanyou-totem.epro2) | [Gerber ZIP](pcb/gerber/zhanyou-totem-gerber.zip) |
-| 仙林图书馆 | [xianlin-library.epro2](pcb/xianlin-library.epro2) | [Gerber ZIP](pcb/gerber/xianlin-library-gerber.zip) |
-| 仙林南大门 | [xianlin-south-gate.epro2](pcb/xianlin-south-gate.epro2) | [Gerber ZIP](pcb/gerber/xianlin-south-gate-gerber.zip) |
-| 仙林三好亭 | [xianlin-sanhao-pavilion.epro2](pcb/xianlin-sanhao-pavilion.epro2) | [Gerber ZIP](pcb/gerber/xianlin-sanhao-pavilion-gerber.zip) |
+| 款式 | 嘉立创EDA专业版工程 |
+| --- | --- |
+| 战邮图腾柱 | [zhanyou-totem.epro2](pcb/zhanyou-totem.epro2) |
+| 仙林图书馆 | [xianlin-library.epro2](pcb/xianlin-library.epro2) |
+| 仙林南大门 | [xianlin-south-gate.epro2](pcb/xianlin-south-gate.epro2) |
+| 仙林三好亭 | [xianlin-sanhao-pavilion.epro2](pcb/xianlin-sanhao-pavilion.epro2) |
 
-四款板框均约 61.09 × 88.98 mm。用嘉立创EDA专业版导入 `.epro2` 即可编辑。
+四款板框均约 61.09 × 88.98 mm。用嘉立创EDA专业版导入 `.epro2` 即可编辑和下单，不再另附 Gerber。
 
 **背面方向**：在 3D 预览中选「底面」，图腾柱竖读时挂孔在左上角，另外三款横读时挂孔在左下角，可对照[底视图](previews/pcb-back-check.png)。
 
-**制板**：按款式单独上传对应的 Gerber ZIP，无需镜像。下单前请在板厂预览中确认底面文字和挂孔位置。
+**下单**：每款单独导入，在编辑器里确认底面文字和挂孔位置后，直接从嘉立创EDA下单。
 
 这是装饰性裸板设计，正面的焊盘和封装用于表现校园地图。尚未在嘉立创EDA客户端完成 3D 复核和完整 DRC，也未实物打样。PCB 原创设计，底稿署名：SuniShi。
+
+## 琥珀书签
+
+![四款琥珀书签：战邮之翼、银杏电路、透光书窗、信达天下](previews/bookmarks.jpg)
+
+用双面柔性电路板（FPC）做的书签，30 × 95 mm，厚约 0.11 mm。没有铜的地方能透光，背面的铜隔着薄膜显出淡一层的纹理，黄膜开窗处露出沉金。上图为渲染图。
+
+| 款式 | 图案 | 嘉立创EDA专业版工程 | 图稿 |
+| --- | --- | --- | --- |
+| 战邮之翼 | 金色信鸽从光芒里起飞，柱身题字沉金 | [zhanyou-wings.epro2](bookmarks/zhanyou-wings.epro2) | [SVG](bookmarks/zhanyou-wings.svg) |
+| 银杏电路 | 银杏叶的叶柄变成走线，收在一排金手指上 | [ginkgo-circuit.epro2](bookmarks/ginkgo-circuit.epro2) | [SVG](bookmarks/ginkgo-circuit.svg) |
+| 透光书窗 | 横读。月夜图书馆，玻璃幕墙沉金 | [library-window.epro2](bookmarks/library-window.epro2) | [SVG](bookmarks/library-window.svg) |
+| 信达天下 | 纸飞机绕地球一圈，两侧电码从上往下读作 NJUPT 和 1942 | [xinda-tianxia.epro2](bookmarks/xinda-tianxia.epro2) | [SVG](bookmarks/xinda-tianxia.svg) |
+
+**下单**：在嘉立创EDA专业版里导入一款 `.epro2`，用 2D、3D 预览核对后直接下单。板材选 FPC，双面、板厚 0.11 mm、黄色覆盖膜、白色字符、沉金、无补强。四款沉金面积占 2.9%–7.1%。免费打样的条件以嘉立创当期活动页面为准。
+
+**尚未验证**：工程由 [epro.py](bookmarks/epro.py) 从 SVG 分层图稿生成，已逐层读回比对，还没有在嘉立创EDA客户端跑完整 DRC，也未实物打样。背面铜的深浅以实物为准。建筑线稿和题字沿用纪念 PCB 的底稿。
 
 ## 3D 打印极简展示架
 
@@ -153,7 +171,7 @@
 
 ## 许可协议
 
-本仓库中的原创 3D 模型、纪念 PCB 工程、展示架设计与配套脚本均采用 [CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）](LICENSE) 许可协议发布：
+本仓库中的原创 3D 模型、纪念 PCB 与书签工程、展示架设计与配套脚本均采用 [CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）](LICENSE) 许可协议发布：
 
 - **允许个人免费使用**：可自由下载、打样自用、3D 打印自用，或在保留署名的前提下进行非商业分享与二次修改。
 - **禁止商业用途**：未经授权，不得将本仓库文件或打样/打印成品用于任何形式的售卖、商用定制或其他商业盈利行为。

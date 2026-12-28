@@ -2253,6 +2253,63 @@ def shotJ(n=528):  # Keep the original camera curve; render only the part in the
     return n
 
 
+def flex_mat(name):
+    """polyimide film: amber where light gets through, copper under the film, bare gold, white legend"""
+    m = bpy.data.materials.new("flex_" + name)
+    n = N(nodes(m))
+    im = lambda f, cs: n(
+        "ShaderNodeTexImage", image=bpy.data.images.load(BUILD + f"bookmarks/{f}.png"), interpolation="Cubic", extension="EXTEND"
+    )
+    c, k = im(name, "sRGB"), im(name + "_m", "Non-Color")
+    k.image.colorspace_settings.name = "Non-Color"
+    au, cu, _ = n("ShaderNodeSeparateColor", {0: k.outputs[0]}).outputs[:3]
+    p = n(
+        "ShaderNodeBsdfPrincipled",
+        {
+            "Base Color": c.outputs[0],
+            "Metallic": n.math("ADD", au, n.math("MULTIPLY", cu, 0.35)),
+            "Roughness": n.fmix(au, 0.42, 0.27),
+            "Specular IOR Level": 0.4,
+            "Coat Weight": n.fmix(au, 0.28, 0.0),
+            "Coat Roughness": 0.16,
+        },
+    ).outputs[0]
+    glow = n("ShaderNodeBsdfTranslucent", {0: c.outputs[0]}).outputs[0]
+    solid = n.math("MINIMUM", n.math("ADD", au, cu), 1.0)
+    p = n("ShaderNodeMixShader", {0: n.fmix(solid, 0.34, 0.0), 1: p, 2: glow}).outputs[0]
+    p = n("ShaderNodeMixShader", {0: c.outputs[1], 1: n("ShaderNodeBsdfTransparent").outputs[0], 2: p}).outputs[0]
+    n("ShaderNodeOutputMaterial", {0: p})
+    return m
+
+
+def bookmark(name, loc, yaw=0.0, lean=5.0, bow=0.008):
+    """30 x 95 mm strip standing on its short edge; loc is the middle of that edge"""
+    o, P = sheetmesh("bm_" + name, 0, 0, 30, 95, flex_mat(name), 60)
+    P[:, 0] += 8.8 - 1.5
+    P[:, 1] += 9.5 - 12.5
+    P[:, 2] = -bow * (P[:, 1] - 4.0) ** 2 - 0.02 * P[:, 0] ** 2
+    setco(o, P)
+    o.rotation_euler = (math.radians(90 - lean), 0, math.radians(yaw))
+    o.location = loc
+    return o
+
+
+def shotF(n=528):
+    """the family portrait of the front page: the last picture of shot J with the four bookmarks on either side.
+    python shots.py -- F --frames 527 --size 3840x2160 --spp 256"""
+    n = shotJ(n)
+    pl = bpy.data.materials["riser"]
+    for x, yaw, pair in ((-35.6, 9, ("zhanyou-wings", "ginkgo-circuit")), (35.6, -9, ("library-window", "xinda-tianxia"))):
+        q = Q((0, 0, 1), yaw)
+        b = rbox("riser", 9.4, 4.4, 6.8, 0.3, pl)
+        b.location = (x, 1.5, 3.4)
+        b.rotation_euler = (0, 0, math.radians(yaw))
+        for i, name in enumerate(pair):
+            bookmark(name, Vector((x, 1.5, 6.6)) + q @ Vector((-2.1 + 4.2 * i, -0.5, 0)), yaw)
+        softcard("bm%d" % (x > 0), (x * 0.90, -34, 17.0), (x, 1.5, 11.5), 26, 30, (1.0, 0.95, 0.86), 2.0)  # what the gold mirrors
+    return n
+
+
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1 :]
     name = a[0]

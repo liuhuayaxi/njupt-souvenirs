@@ -1,47 +1,15 @@
-# Gerber regions -> triangulated slabs (npz: v,f)
+# board outlines -> triangulated slabs (npz: v,f)
 # usage: uv run --with numpy --with pyclipper --with mapbox_earcut python mesh.py OUT.npz
-import re, sys, io, zipfile, os, numpy as np, pyclipper as pc, mapbox_earcut as ec
-from paths import GERBERS
-
-
-def rd(design, layer):
-    with zipfile.ZipFile(GERBERS / f"{design}-gerber.zip") as z:
-        return io.StringIO(z.read("PCB-" + layer).decode())
+import sys, numpy as np, pyclipper as pc, mapbox_earcut as ec
+from boards import layers
 
 
 W, H = 61.092, 88.981
 
 
-def layers(path):
-    dark = True
-    reg = None
-    out = []
-    cur = None
-    for l in path:
-        l = l.strip()
-        if l == "%LPD*%":
-            dark = True
-        elif l == "%LPC*%":
-            dark = False
-        elif l == "G36*":
-            reg = []
-        elif l == "G37*":
-            if out and out[-1][0] == dark:
-                out[-1][1].append(reg)
-            else:
-                out.append((dark, [reg]))
-            reg = None
-        elif reg is not None:
-            m = re.match(r"X(-?\d+)Y(-?\d+)D0([12])", l)
-            if m[3] == "2":
-                reg.append([])
-            reg[-1].append((int(m[1]), int(m[2])))
-    return out
-
-
-def boolean(path):
+def boolean(design, layer):
     acc = []
-    for dark, regs in layers(path):
+    for dark, regs in layers(design, layer):
         ps = []
         for r in regs:
             c = pc.Pyclipper()
@@ -147,7 +115,7 @@ def diff(a, b):
 if __name__ == "__main__":
     o = {}
     Z = "zhanyou-totem"
-    cu, mk, sk = (boolean(rd(Z, l)) for l in ("TopCopper.GTL", "TopSolderMask.GTS", "TopSilkscreen.GTO"))
+    cu, mk, sk = (boolean(Z, l) for l in ("copper", "mask", "silk"))
     hole = circ(1.53)
     ring = diff([circ(2.0)], [hole])
     T = 0.08
@@ -158,7 +126,7 @@ if __name__ == "__main__":
     o["backmask"] = slab(diff([outline()], [circ(2.02)]), T - 0.001, T, down=True)
     o["backring"] = slab(ring, T - 0.001, T + 0.0008, down=True)
     for d in ["zhanyou-totem", "xianlin-library", "xianlin-south-gate", "xianlin-sanhao-pavilion"]:
-        o["b_" + d] = slab(boolean(rd(d, "BottomSilkscreen.GBO")), T, T + 0.0016, down=True)
+        o["b_" + d] = slab(boolean(d, "back"), T, T + 0.0016, down=True)
     for k, (v, f) in o.items():
         print(k, len(v), len(f))
     np.savez_compressed(sys.argv[1], **{k + s: a for k, p in o.items() for s, a in zip(("_v", "_f"), p)})
