@@ -17,6 +17,8 @@
 | [内雕水晶方块](#内雕水晶方块) | 10 cm 玻璃方块，里面是缩小的图腾柱 |
 | [贴纸](#贴纸) | 两套 B5 贴纸，各 25 枚 |
 | [校园纪念章](#校园纪念章) | 通体金色，镜面底配磨砂浮雕 |
+| [明信片](#明信片) | 十六张校园风景，配通用背面和三枚纪念戳 |
+| [吧唧](#吧唧) | 九款 58 mm 圆徽章 |
 
 [在 Releases 下载设计文件和视频源码](https://github.com/liuhuayaxi/njupt-souvenirs/releases/latest)
 
@@ -161,6 +163,28 @@
 
 通体金色，不上色，靠镜面底和磨砂浮雕区分图案。制版稿为单色矢量图，黑色为凸起的磨砂浮雕，白色为镜面底：[正面](coin/front.svg) · [反面](coin/back.svg)。图稿由 [design.py](coin/design.py) 生成。尚未打样，最细线条能否做出以厂家工艺为准。
 
+## 明信片
+
+![十六张明信片、通用背面和三枚纪念戳](previews/postcards.jpg)
+
+成品 148 × 100 mm。01、03、04 和 09–16 由作者自己的照片改画，其余由贴纸图案、校园地图和三维场景绘制。08、10、16 是竖版。
+
+| 文件 | 说明 |
+| --- | --- |
+| [postcards/](postcards/) | 十六张正面，JPG，2464 × 1696 px，约 406 dpi，四边各含 3 mm 出血 |
+| [back.svg](postcards/back.svg) | 通用背面，同样含 3 mm 出血 |
+| [stamps/](postcards/stamps/) | 三枚直径 38 mm 的单色纪念戳。图稿为正向，交给商家做反字 |
+
+**印刷**：建议用 300 g 左右的白卡，先印一套看颜色。要盖章的面不要覆膜，01 右上角和 04 左上角留了盖戳的位置。尚未打样。
+
+**来源**：02 改编自 [《仙林晚照》](https://github.com/ErenYeager-LJS/NJUPT_Blender-by-GPT6.3_Astra) © 2026 ErenYeager-LJS，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，重画了光色、笔触和草坪字牌。08 的地图数据 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，ODbL，[位置数据](postcards/campus-map-positions.csv) 沿用同一许可；地图仅作纪念，不用于导航。
+
+## 吧唧
+
+![九款吧唧](previews/badges.jpg)
+
+成品直径 58 mm。[图稿](badges/) 为 70 × 70 mm、508 dpi 的 PNG，四周 6 mm 用来包边，重要的字和图案都在中间 52 mm 内。下单前请按商家的模板核对尺寸。上图为效果图，尚未打样。
+
 ## 参考资料
 
 - [南京邮电大学：校园景色](https://www.njupt.edu.cn/17229/list.htm) · [战邮广场启用仪式](https://www.njupt.edu.cn/2022/0930/c53a227307/page.htm) · [战邮广场实景近照](https://cs.njupt.edu.cn/2024/0401/c18787a258741/page.htm)
@@ -171,7 +195,7 @@
 
 ## 许可协议
 
-本仓库中的原创 3D 模型、纪念 PCB 与书签工程、展示架设计与配套脚本均采用 [CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）](LICENSE) 许可协议发布：
+本仓库中的原创 3D 模型、纪念 PCB 与书签工程、展示架、明信片和吧唧设计与配套脚本均采用 [CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）](LICENSE) 许可协议发布：
 
 - **允许个人免费使用**：可自由下载、打样自用、3D 打印自用，或在保留署名的前提下进行非商业分享与二次修改。
 - **禁止商业用途**：未经授权，不得将本仓库文件或打样/打印成品用于任何形式的售卖、商用定制或其他商业盈利行为。
