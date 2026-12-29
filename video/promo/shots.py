@@ -2294,9 +2294,83 @@ def bookmark(name, loc, yaw=0.0, lean=5.0, bow=0.008):
     return o
 
 
+def paper_card(i, loc, yaw=0.0, lean=6.0):
+    """one of the postcards, trimmed to its finished size; loc is the middle of its lower edge. Returns width, height"""
+    f = next(p for p in sorted(os.listdir(REPO + "postcards")) if p.startswith("%02d-" % i))
+    im = bpy.data.images.load(REPO + "postcards/" + f)
+    m = bpy.data.materials.new("card%02d" % i)
+    n = N(nodes(m))
+    t = n("ShaderNodeTexImage", image=im, interpolation="Cubic", extension="EXTEND")
+    n(
+        "ShaderNodeOutputMaterial",
+        {0: n("ShaderNodeBsdfPrincipled", {"Base Color": t.outputs[0], "Roughness": 0.62, "Specular IOR Level": 0.25}).outputs[0]},
+    )
+    w, h = (14.8, 10.0) if im.size[0] > im.size[1] else (10.0, 14.8)
+    u, v = 48 / im.size[0], 48 / im.size[1]
+    me = bpy.data.meshes.new("card%02d" % i)
+    x, d = w / 2, 0.035
+    me.from_pydata(
+        [(-x, -d, 0), (x, -d, 0), (x, -d, h), (-x, -d, h), (-x, 0, 0), (x, 0, 0), (x, 0, h), (-x, 0, h)],
+        [],
+        [(0, 1, 2, 3), (5, 4, 7, 6), (4, 0, 3, 7), (1, 5, 6, 2), (3, 2, 6, 7), (4, 5, 1, 0)],
+    )
+    uv = me.uv_layers.new(name="UVMap")
+    for k, q in enumerate([(u, v), (1 - u, v), (1 - u, 1 - v), (u, 1 - v)]):
+        uv.data[k].uv = q
+    me.materials.append(m)
+    me.materials.append(simple("cardstock", (0.80, 0.78, 0.73, 1), 0.7))
+    for p in me.polygons[1:]:
+        p.material_index = 1
+    o = bpy.data.objects.new("card%02d" % i, me)
+    bpy.context.collection.objects.link(o)
+    o.location = loc
+    o.rotation_euler = (math.radians(-lean), 0, math.radians(yaw))
+    return w, h
+
+
+def pin(i, R=2.9):
+    """tinplate badge: a shallow dome under gloss film, rolled edge. Faces -y, centred on its origin"""
+    f = next(p for p in sorted(os.listdir(REPO + "badges")) if p.startswith("%d-" % i))
+    m = bpy.data.materials.new("pin%d" % i)
+    n = N(nodes(m))
+    t = n("ShaderNodeTexImage", image=bpy.data.images.load(REPO + "badges/" + f), interpolation="Cubic", extension="EXTEND")
+    n(
+        "ShaderNodeOutputMaterial",
+        {
+            0: n(
+                "ShaderNodeBsdfPrincipled",
+                {"Base Color": t.outputs[0], "Roughness": 0.35, "Specular IOR Level": 0.4, "Coat Weight": 0.6, "Coat Roughness": 0.09},
+            ).outputs[0]
+        },
+    )
+    K, prof = 96, [(0, 0.46), (0.3, 0.45), (0.55, 0.42), (0.75, 0.37), (0.87, 0.31), (0.94, 0.24), (0.98, 0.15), (1.0, 0.04), (0.985, -0.03)]
+    v = [(R * r * math.cos(j * math.tau / K), -h, R * r * math.sin(j * math.tau / K)) for r, h in prof for j in range(K)]
+    fc = [(a * K + j, a * K + (j + 1) % K, (a + 1) * K + (j + 1) % K, (a + 1) * K + j) for a in range(len(prof) - 1) for j in range(K)]
+    me = bpy.data.meshes.new("pin%d" % i)
+    me.from_pydata(v, [], fc)
+    uv = me.uv_layers.new(name="UVMap")
+    for l in me.loops:  # 70 mm artwork, 58 mm face; the film stretches a little further round the edge
+        c = me.vertices[l.vertex_index].co
+        uv.data[l.index].uv = (0.5 + c.x / 7.0, 0.5 + c.z / 7.0)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.materials.append(m)
+    o = bpy.data.objects.new("pin%d" % i, me)
+    bpy.context.collection.objects.link(o)
+    return o
+
+
+def frame_at(x, y, yaw):
+    g = bpy.data.objects.new("rack", None)
+    bpy.context.collection.objects.link(g)
+    g.location = (x, y, 0)
+    g.rotation_euler = (0, 0, math.radians(yaw))
+    return g
+
+
 def shotF(n=528):
-    """the family portrait of the front page: the last picture of shot J with the four bookmarks on either side.
-    python shots.py -- F --frames 527 --size 3840x2160 --spp 256"""
+    """the family portrait of the front page: the last picture of shot J with everything that came after the film.
+    Bookmarks on either side, badges on a board at the back left, postcards on two ledges at the back right.
+    python shots.py -- F --frames 527 --size 3840x2160 --spp 96"""
     n = shotJ(n)
     pl = bpy.data.materials["riser"]
     for x, yaw, pair in ((-35.6, 9, ("zhanyou-wings", "ginkgo-circuit")), (35.6, -9, ("library-window", "xinda-tianxia"))):
@@ -2307,6 +2381,31 @@ def shotF(n=528):
         for i, name in enumerate(pair):
             bookmark(name, Vector((x, 1.5, 6.6)) + q @ Vector((-2.1 + 4.2 * i, -0.5, 0)), yaw)
         softcard("bm%d" % (x > 0), (x * 0.90, -34, 17.0), (x, 1.5, 11.5), 26, 30, (1.0, 0.95, 0.86), 2.0)  # what the gold mirrors
+    steel = simple("rack", (0.20, 0.225, 0.26, 1), 0.55, 0.5)
+    # postcards: two picture ledges between two posts
+    rack = frame_at(29.8, 33.0, -7)
+    rows = ((19.6, (3, 6, 12)), (31.4, (5, 7, 4)))
+    part = lambda o, g, at: (setattr(o, "parent", g), setattr(o, "location", at))
+    for s_ in (-1, 1):
+        part(rbox("post", 0.5, 0.5, 42.0, 0.1, steel), rack, (s_ * 23.3, 0.9, 21.0))
+    for z, ids in rows:
+        part(rbox("ledge", 47.4, 1.5, 0.35, 0.08, steel), rack, (0, 0, z - 0.18))
+        part(rbox("lip", 47.4, 0.14, 0.62, 0.05, steel), rack, (0, -0.72, z + 0.02))
+        for k, i in enumerate(ids):
+            paper_card(i, (0, 0, 0))
+            part(bpy.data.objects["card%02d" % i], rack, (-15.4 + 15.4 * k, -0.45, z))
+    # badges: three by three on a felt board
+    board_ = frame_at(-41.8, 27.0, 9)
+    part(rbox("felt", 20.4, 0.8, 20.4, 0.25, simple("felt", (0.058, 0.072, 0.092, 1), 0.95, spec=0.1)), board_, (0, 0, 29.6))
+    for s_ in (-1, 1):
+        part(rbox("post", 0.5, 0.5, 38.0, 0.1, steel), board_, (s_ * 8.4, 0.7, 19.0))
+    for k in range(9):
+        part(pin(k + 1), board_, (-6.35 + 6.35 * (k % 3), -0.42, 29.6 + 6.35 - 6.35 * (k // 3)))
+    # a step back from the last frame of the film, everything still
+    c = bpy.context.scene.camera
+    for f in range(525, 531):
+        cam_key(c, f, (1.0, -150.0, 36.2), (0.3, 4.0, 18.6), 57, 22.0, 154.0)
+    bpy.context.scene.render.use_motion_blur = False
     return n
 
 

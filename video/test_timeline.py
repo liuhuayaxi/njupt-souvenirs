@@ -54,6 +54,8 @@ class FilmTest(unittest.TestCase):
             ROOT / "bookmarks" / f"{name}.svg"
             for name in ("zhanyou-wings", "ginkgo-circuit", "library-window", "xinda-tianxia")
         )
+        self.assertEqual(len(list((ROOT / "postcards").glob("[01][0-9]-*.jpg"))), 16)
+        self.assertEqual(len(list((ROOT / "badges").glob("[1-9]-*.png"))), 9)
         assets.extend(VIDEO / "fonts" / name for name in ("heavy.otf", "medium.otf", "OFL.txt"))
         for asset in assets:
             self.assertTrue(asset.is_file(), str(asset))

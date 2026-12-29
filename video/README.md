@@ -15,7 +15,7 @@ Release 中的 MP4 从 4K 母版直接截取画面，音轨单独做了淡出。
 
 ## 先试一帧
 
-安装 [Git](https://git-scm.com/) 和 [uv](https://docs.astral.sh/uv/)。请下载整个仓库，`video/` 会直接读取上一级目录中的模型、贴纸、书签和纪念章图稿。初始化脚本用 Python 3.13 创建 `venv/`，安装 Blender 的 Python 模块 `bpy` 和其他依赖，再把本地设计文件转换为渲染素材。
+安装 [Git](https://git-scm.com/) 和 [uv](https://docs.astral.sh/uv/)。请下载整个仓库，`video/` 会直接读取上一级目录中的模型、贴纸、书签、明信片、吧唧和纪念章图稿。初始化脚本用 Python 3.13 创建 `venv/`，安装 Blender 的 Python 模块 `bpy` 和其他依赖，再把本地设计文件转换为渲染素材。
 
 **macOS / Linux**
 
@@ -37,7 +37,7 @@ powershell -ExecutionPolicy Bypass -File setup.ps1
 
 打开 `build/draft/J/0520.png` 就能看到片尾全家福的低采样预览。此步骤不需要下载航拍、校园场景或乐器采样。制作正式预览前请移走这张测试图，已有帧会自动跳过。
 
-仓库首页的全家福多了四款书签，是单独的一张静帧，不在成片里：
+仓库首页的全家福多了书签、明信片和吧唧，是单独的一张静帧，不在成片里：
 
 ```sh
 venv/bin/python promo/shots.py -- F --frames 527 --size 3840x2160 --spp 96 --out family
